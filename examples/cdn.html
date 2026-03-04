@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GhostGuide — CDN Demo</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f9fafb;
+      color: #1f2937;
+      min-height: 200vh;
+      padding: 40px 20px;
+    }
+    h1 { font-size: 2rem; margin-bottom: 8px; }
+    .subtitle { color: #6b7280; margin-bottom: 32px; }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+    .controls button {
+      padding: 8px 18px;
+      border-radius: 8px;
+      border: 1px solid #d1d5db;
+      background: #fff;
+      cursor: pointer;
+      font-size: 0.875rem;
+      transition: all 0.15s;
+    }
+    .controls button:hover { background: #f3f4f6; border-color: #7c3aed; color: #7c3aed; }
+    .section { margin-top: 40px; padding: 24px; background: #fff; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+    .section h2 { margin-bottom: 12px; }
+    #tour-target-1 { background: #ede9fe; padding: 16px; border-radius: 8px; margin-top: 12px; }
+    #tour-target-2 { background: #dbeafe; padding: 16px; border-radius: 8px; margin-top: 12px; }
+    #tour-target-3 { background: #d1fae5; padding: 16px; border-radius: 8px; margin-top: 12px; }
+    .event-log { font-family: monospace; font-size: 0.8rem; max-height: 200px; overflow-y: auto; background: #1f2937; color: #10b981; padding: 12px; border-radius: 8px; margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <h1>GhostGuide Demo</h1>
+  <p class="subtitle">A lightweight floating assistant mascot library. Try the controls below!</p>
+
+  <div class="controls">
+    <button onclick="guide.say('Hello! I am your friendly guide.')">Say Hello</button>
+    <button onclick="guide.dismiss_speech()">Dismiss Speech</button>
+    <button onclick="guide.hide()">Hide</button>
+    <button onclick="guide.show()">Show</button>
+    <button onclick="guide.set_character('ghost')">Ghost</button>
+    <button onclick="guide.set_character('robot')">Robot</button>
+    <button onclick="guide.set_character('cat')">Cat</button>
+    <button onclick="guide.set_character('owl')">Owl</button>
+    <button onclick="guide.set_emotion('happy')">Happy</button>
+    <button onclick="guide.set_emotion('sad')">Sad</button>
+    <button onclick="guide.set_emotion('dizzy')">Dizzy</button>
+    <button onclick="guide.set_emotion('sleeping')">Sleeping</button>
+    <button onclick="guide.set_emotion('default')">Default Emotion</button>
+    <button onclick="guide.set_theme('light')">Light Theme</button>
+    <button onclick="guide.set_theme('dark')">Dark Theme</button>
+    <button onclick="guide.set_theme('auto')">Auto Theme</button>
+    <button onclick="start_demo_tour()">Start Tour</button>
+    <button onclick="send_messages()">Message Queue</button>
+    <button onclick="guide.enable_reactions()">Enable Reactions</button>
+    <button onclick="guide.disable_reactions()">Disable Reactions</button>
+  </div>
+
+  <div class="section" id="tour-target-1">
+    <h2>Step 1 — Welcome</h2>
+    <p>This is the first stop on our tour. GhostGuide highlights elements and shows tooltips.</p>
+  </div>
+
+  <div class="section" id="tour-target-2">
+    <h2>Step 2 — Features</h2>
+    <p>GhostGuide supports drag, wander, speech bubbles, tours, emotions, and more!</p>
+  </div>
+
+  <div class="section" id="tour-target-3">
+    <h2>Step 3 — Customizable</h2>
+    <p>Switch characters, set themes, and register your own custom SVG mascots.</p>
+  </div>
+
+  <div class="section">
+    <h2>Event Log</h2>
+    <div class="event-log" id="eventLog"></div>
+  </div>
+
+  <!-- For local development, use the built file -->
+  <script src="../dist/ghostguide.iife.js"></script>
+  <script>
+    var log_el = document.getElementById('eventLog');
+    function log_event(text) {
+      var line = document.createElement('div');
+      line.textContent = new Date().toLocaleTimeString() + ' — ' + text;
+      log_el.prepend(line);
+    }
+
+    var guide = new GhostGuide.GhostGuide({
+      character: 'ghost',
+      theme: 'light',
+      size: 52,
+      wander: true,
+      draggable: true,
+      speech: {
+        text: 'Need help exploring?',
+        actions: [
+          { label: 'Start Tour', on_click: function() { start_demo_tour(); } },
+          { label: 'No thanks', dismiss: true }
+        ]
+      },
+      persistence: { storage: 'session', key: 'ghostguide-demo' }
+    });
+
+    // Log events
+    ['show', 'hide', 'destroy', 'speech:show', 'speech:dismiss', 'speech:action',
+     'drag:start', 'drag:end', 'wander', 'theme:change', 'character:change',
+     'emotion:change', 'tour:start', 'tour:step', 'tour:end', 'reaction',
+     'idle:detected', 'queue:start', 'queue:end'].forEach(function(evt) {
+      guide.on(evt, function(data) {
+        log_event(evt + (data ? ' ' + JSON.stringify(data) : ''));
+      });
+    });
+
+    function start_demo_tour() {
+      guide.start_tour([
+        { target: '#tour-target-1', title: 'Welcome!', text: 'This is the first stop. GhostGuide can point at any element.', position: 'bottom' },
+        { target: '#tour-target-2', title: 'Rich Features', text: 'Drag, wander, speech bubbles, emotions — all built in.' },
+        { target: '#tour-target-3', title: 'Fully Customizable', text: 'Register custom characters, set themes, and much more.' },
+      ]);
+    }
+
+    function send_messages() {
+      guide.enqueue_messages([
+        { text: 'Did you know...', delay: 0, duration: 2000 },
+        { text: 'GhostGuide is zero-dependency!', delay: 500, duration: 2500 },
+        { text: 'And under 12KB gzipped!', delay: 500, duration: 2000 },
+      ]);
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+export const COLOR_PRESETS = {
+  purple: { from: '#a78bfa', to: '#7c3aed' },
+  blue: { from: '#60a5fa', to: '#2563eb' },
+  green: { from: '#4ade80', to: '#16a34a' },
+  red: { from: '#f87171', to: '#dc2626' },
+  orange: { from: '#fb923c', to: '#ea580c' },
+  pink: { from: '#f472b6', to: '#db2777' },
+  teal: { from: '#2dd4bf', to: '#0d9488' },
+  amber: { from: '#fbbf24', to: '#d97706' },
+  indigo: { from: '#818cf8', to: '#4f46e5' },
+  emerald: { from: '#34d399', to: '#059669' },
+  rose: { from: '#fb7185', to: '#e11d48' },
+  sky: { from: '#38bdf8', to: '#0284c7' },
+  violet: { from: '#a78bfa', to: '#7c3aed' },
+  cyan: { from: '#22d3ee', to: '#0891b2' },
+  lime: { from: '#a3e635', to: '#65a30d' },
+  slate: { from: '#94a3b8', to: '#475569' },
+  zinc: { from: '#a1a1aa', to: '#52525b' },
+  neutral: { from: '#a3a3a3', to: '#525252' },
+  stone: { from: '#a8a29e', to: '#57534e' },
+  white: { from: '#ffffff', to: '#e5e7eb' },
+  black: { from: '#374151', to: '#111827' },
+} as const;
+
+export type ColorPresetName = keyof typeof COLOR_PRESETS;
